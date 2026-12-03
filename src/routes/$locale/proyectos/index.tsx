@@ -1,28 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CodeTitle } from "@/components/Typewriter";
 import { pageMeta } from "@/lib/seo";
-import { projects } from "@/data/portfolio";
+import { getProjects } from "@/data/portfolio";
+import { getT, useI18n, normalizeLocale } from "@/i18n";
 
-export const Route = createFileRoute("/proyectos/")({
-  head: () => ({
-    ...pageMeta({
-      title: "Proyectos — Juan Arcila",
-      description:
-        "Proyectos de Juan Arcila: POS e inventario offline-first, app Android con escáner, plataformas web y sistemas académicos.",
-      path: "/proyectos",
-    }),
-  }),
+export const Route = createFileRoute("/$locale/proyectos/")({
+  head: ({ params }) => {
+    const locale = normalizeLocale(params.locale);
+    return {
+      ...pageMeta({
+        title: getT(locale).meta.projectsTitle,
+        description: getT(locale).meta.projectsDescription,
+        path: "/proyectos",
+        locale,
+      }),
+    };
+  },
   component: Proyectos,
 });
 
 function Proyectos() {
+  const { locale, t } = useI18n();
+  const projects = getProjects(locale);
+
   return (
     <div>
-      <CodeTitle fn="proyectos" text="Lo que he construido" comment="git log --oneline" />
-      <p className="max-w-3xl text-muted-foreground">
-        Cada proyecto es propio: lo diseñé, lo programé y lo desplegué yo, desde el modelo de datos
-        hasta la publicación.
-      </p>
+      <CodeTitle fn={t.projects.fn} text={t.projects.title} comment={t.projects.comment} />
+      <p className="max-w-3xl text-muted-foreground">{t.projects.intro}</p>
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, idx) => (
           <article
@@ -30,13 +34,13 @@ function Proyectos() {
             className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-1 hover:border-primary hover:shadow-glow"
           >
             <Link
-              to="/proyectos/$id"
-              params={{ id: p.id }}
+              to="/$locale/proyectos/$id"
+              params={{ locale, id: p.id }}
               className="block aspect-video overflow-hidden bg-muted"
             >
               <img
                 src={p.image}
-                alt={`Pantalla de ${p.name}`}
+                alt={`${t.common.screenshotAlt} ${p.name}`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -68,11 +72,11 @@ function Proyectos() {
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <Link
-                  to="/proyectos/$id"
-                  params={{ id: p.id }}
+                  to="/$locale/proyectos/$id"
+                  params={{ locale, id: p.id }}
                   className="inline-flex min-h-10 items-center font-mono text-sm font-semibold text-primary"
                 >
-                  ver_detalle() →
+                  {t.projects.viewDetail}
                 </Link>
                 <a
                   href={p.url}
@@ -80,7 +84,7 @@ function Proyectos() {
                   rel="noreferrer"
                   className="inline-flex min-h-10 items-center font-mono text-sm font-semibold text-success"
                 >
-                  sitio ↗
+                  {t.projects.site}
                 </a>
               </div>
             </div>

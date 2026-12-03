@@ -1,9 +1,12 @@
 import { SITE_URL, SITE_NAME } from "@/data/site";
+import { DEFAULT_LOCALE, OG_LOCALE, localizedPath, type Locale } from "@/i18n/locale";
 
 type PageMetaOptions = {
   title: string;
   description: string;
+  // Locale-neutral path ("/", "/proyectos", "/blog/mi-entrada").
   path?: string | undefined;
+  locale?: Locale;
   type?: "website" | "article";
   image?: string | undefined;
   imageAlt?: string | undefined;
@@ -19,6 +22,7 @@ export function pageMeta({
   title,
   description,
   path,
+  locale = DEFAULT_LOCALE,
   type = "website",
   image = DEFAULT_SHARE_IMAGE,
   imageAlt = "Juan Arcila — Desarrollador Full-Stack Senior",
@@ -33,7 +37,7 @@ export function pageMeta({
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: type },
-    { property: "og:locale", content: "es_VE" },
+    { property: "og:locale", content: OG_LOCALE[locale] },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:image", content: img },
     { property: "og:image:alt", content: imageAlt },
@@ -49,11 +53,25 @@ export function pageMeta({
     meta.push({ property: "og:image:type", content: "image/jpeg" });
   }
 
-  const links: Array<{ rel: string; href: string }> = [];
+  const links: Array<{ rel: string; href: string; hrefLang?: string }> = [];
   if (path) {
-    const url = abs(path);
+    const url = abs(localizedPath(locale, path));
     links.push({ rel: "canonical", href: url });
     meta.push({ property: "og:url", content: url });
+
+    // Each language has its own indexable URL; x-default points to Spanish.
+    for (const alternate of ["es", "en"] as const) {
+      links.push({
+        rel: "alternate",
+        href: abs(localizedPath(alternate, path)),
+        hrefLang: alternate,
+      });
+    }
+    links.push({
+      rel: "alternate",
+      href: abs(localizedPath(DEFAULT_LOCALE, path)),
+      hrefLang: "x-default",
+    });
   }
 
   return { meta, links };

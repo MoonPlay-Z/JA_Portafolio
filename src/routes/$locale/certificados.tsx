@@ -3,7 +3,7 @@ import { CodeTitle } from "@/components/Typewriter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/seo";
-import { certifications, education } from "@/data/portfolio";
+import { getCertifications, getEducation } from "@/data/portfolio";
 import {
   BadgeCheck,
   CalendarDays,
@@ -15,42 +15,56 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { getT, useI18n, normalizeLocale } from "@/i18n";
 
-export const Route = createFileRoute("/certificados")({
-  head: () => ({
-    ...pageMeta({
-      title: "Certificaciones y formación — Juan Arcila",
-      description:
-        "Certificaciones verificables y formación de Juan Arcila: ValenValley Hackathon 2026 con código de verificación e Ingeniería en Informática.",
-      path: "/certificados",
-    }),
-  }),
+export const Route = createFileRoute("/$locale/certificados")({
+  head: ({ params }) => {
+    const locale = normalizeLocale(params.locale);
+    return {
+      ...pageMeta({
+        title: getT(locale).meta.certificatesTitle,
+        description: getT(locale).meta.certificatesDescription,
+        path: "/certificados",
+        locale,
+      }),
+    };
+  },
   component: Certificados,
 });
 
 function Certificados() {
+  const { locale, t } = useI18n();
+  const certifications = getCertifications(locale);
+  const education = getEducation(locale);
+
   return (
     <div>
-      <Breadcrumbs items={[{ label: "inicio", to: "/", path: "/" }, { label: "certificados" }]} />
-
-      <CodeTitle
-        fn="certificaciones"
-        text="Títulos que se pueden verificar"
-        comment="git tag -a v1.0"
+      <Breadcrumbs
+        items={[{ label: t.nav.inicio, to: "/$locale", path: "/" }, { label: t.nav.certificados }]}
       />
 
-      <p className="max-w-3xl text-muted-foreground">
-        Cada credencial de esta página tiene un enlace de verificación pública. Puedes comprobarla
-        sin creerte mi palabra.
-      </p>
+      <CodeTitle
+        fn={t.certificates.fn}
+        text={t.certificates.title}
+        comment={t.certificates.comment}
+      />
+
+      <p className="max-w-3xl text-muted-foreground">{t.certificates.intro}</p>
 
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "Person",
           name: "Juan Arcila",
-          jobTitle: "Desarrollador Full-Stack Senior",
-          knowsAbout: ["React", "Node.js", "PostgreSQL", "Android", "Sistemas POS"],
+          jobTitle:
+            locale === "es" ? "Desarrollador Full-Stack Senior" : "Senior Full-Stack Developer",
+          knowsAbout: [
+            "React",
+            "Node.js",
+            "PostgreSQL",
+            "Android",
+            locale === "es" ? "Sistemas POS" : "POS systems",
+          ],
           hasCredential: certifications.map((c) => ({
             "@type": "EducationalOccupationalCredential",
             name: c.title,
@@ -111,14 +125,14 @@ function Certificados() {
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
                 >
-                  Verificar autenticidad <ExternalLink size={14} />
+                  {t.certificates.verify} <ExternalLink size={14} />
                 </a>
                 <a
                   href={c.pdfUrl}
                   download
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-success bg-card px-4 py-2 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary"
                 >
-                  Descargar constancia <Download size={14} />
+                  {t.certificates.download} <Download size={14} />
                 </a>
               </div>
             </div>
@@ -131,7 +145,7 @@ function Certificados() {
               <GraduationCap size={22} />
             </span>
             <div className="min-w-0">
-              <p className="font-mono text-xs text-primary">Formación</p>
+              <p className="font-mono text-xs text-primary">{t.certificates.education}</p>
               <h2 className="break-words text-lg font-bold leading-snug">{education.degree}</h2>
             </div>
           </div>
@@ -149,20 +163,15 @@ function Certificados() {
               <dd>{education.languages}</dd>
             </div>
           </dl>
-          <p className="mt-4 text-sm text-muted-foreground">
-            La constancia de notas se muestra a quien la pida: escríbeme por WhatsApp y la envío.
-          </p>
+          <p className="mt-4 text-sm text-muted-foreground">{t.certificates.transcript}</p>
         </article>
       </div>
 
       <section className="mt-12 rounded-2xl border border-border bg-secondary p-6">
         <h2 className="flex items-center gap-2 font-mono text-sm font-semibold text-secondary-foreground">
-          <ShieldCheck size={16} className="text-success" /> cómo verificar
+          <ShieldCheck size={16} className="text-success" /> {t.certificates.howVerify}
         </h2>
-        <p className="mt-3 text-sm text-secondary-foreground">
-          El enlace de verificación abre el registro público del organizador con el código de esta
-          credencial. Si el código no aparece en esa página, la credencial no es válida.
-        </p>
+        <p className="mt-3 text-sm text-secondary-foreground">{t.certificates.howVerifyText}</p>
       </section>
     </div>
   );

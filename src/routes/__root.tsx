@@ -12,34 +12,38 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Shell } from "../components/Shell";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { HTML_LANG, useI18n } from "../i18n";
 
 function NotFoundComponent() {
+  const { locale, t } = useI18n();
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Esta página no existe</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          El enlace está roto o la página se movió. Puedes volver al inicio o ir a lo que buscas.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t.notFound.title}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t.notFound.text}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2 font-mono text-sm">
           <Link
-            to="/"
+            to="/$locale"
+            params={{ locale }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            ./inicio
+            ./{t.nav.inicio}
           </Link>
           <Link
-            to="/proyectos"
+            to="/$locale/proyectos"
+            params={{ locale }}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 font-medium transition-colors hover:bg-accent"
           >
-            ./proyectos
+            ./{t.nav.proyectos}
           </Link>
           <Link
-            to="/blog"
+            to="/$locale/blog"
+            params={{ locale }}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 font-medium transition-colors hover:bg-accent"
           >
-            ./blog
+            ./{t.nav.blog}
           </Link>
         </div>
       </div>
@@ -133,8 +137,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const { locale } = useI18n();
   return (
-    <html lang="es">
+    <html lang={HTML_LANG[locale]}>
       <head>
         <HeadContent />
       </head>

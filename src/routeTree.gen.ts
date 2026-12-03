@@ -10,36 +10,28 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CertificadosRouteImport } from './routes/certificados'
-import { Route as ContactoRouteImport } from './routes/contacto'
-import { Route as ExperienciaRouteImport } from './routes/experiencia'
+import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as StackRouteImport } from './routes/stack'
-import { Route as BlogIndexRouteImport } from './routes/blog/index'
-import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
-import { Route as ProyectosIndexRouteImport } from './routes/proyectos/index'
-import { Route as ProyectosIdRouteImport } from './routes/proyectos/$id'
+import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleCertificadosRouteImport } from './routes/$locale/certificados'
+import { Route as LocaleContactoRouteImport } from './routes/$locale/contacto'
+import { Route as LocaleExperienciaRouteImport } from './routes/$locale/experiencia'
+import { Route as LocaleStackRouteImport } from './routes/$locale/stack'
+import { Route as LocaleBlogIndexRouteImport } from './routes/$locale/blog/index'
+import { Route as LocaleBlogSlugRouteImport } from './routes/$locale/blog/$slug'
+import { Route as LocaleProyectosIndexRouteImport } from './routes/$locale/proyectos/index'
+import { Route as LocaleProyectosIdRouteImport } from './routes/$locale/proyectos/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CertificadosRoute = CertificadosRouteImport.update({
-  id: '/certificados',
-  path: '/certificados',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactoRoute = ContactoRouteImport.update({
-  id: '/contacto',
-  path: '/contacto',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExperienciaRoute = ExperienciaRouteImport.update({
-  id: '/experiencia',
-  path: '/experiencia',
+const LocaleRouteRoute = LocaleRouteRouteImport.update({
+  id: '/$locale',
+  path: '/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
@@ -57,133 +49,156 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StackRoute = StackRouteImport.update({
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleCertificadosRoute = LocaleCertificadosRouteImport.update({
+  id: '/certificados',
+  path: '/certificados',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleContactoRoute = LocaleContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleExperienciaRoute = LocaleExperienciaRouteImport.update({
+  id: '/experiencia',
+  path: '/experiencia',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleStackRoute = LocaleStackRouteImport.update({
   id: '/stack',
   path: '/stack',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const BlogIndexRoute = BlogIndexRouteImport.update({
+const LocaleBlogIndexRoute = LocaleBlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
+const LocaleBlogSlugRoute = LocaleBlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const ProyectosIndexRoute = ProyectosIndexRouteImport.update({
+const LocaleProyectosIndexRoute = LocaleProyectosIndexRouteImport.update({
   id: '/proyectos/',
   path: '/proyectos/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
-const ProyectosIdRoute = ProyectosIdRouteImport.update({
+const LocaleProyectosIdRoute = LocaleProyectosIdRouteImport.update({
   id: '/proyectos/$id',
   path: '/proyectos/$id',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/certificados': typeof CertificadosRoute
-  '/contacto': typeof ContactoRoute
-  '/experiencia': typeof ExperienciaRoute
+  '/$locale': typeof LocaleRouteRouteWithChildren
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/stack': typeof StackRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/proyectos/$id': typeof ProyectosIdRoute
-  '/blog/': typeof BlogIndexRoute
-  '/proyectos/': typeof ProyectosIndexRoute
+  '/$locale/certificados': typeof LocaleCertificadosRoute
+  '/$locale/contacto': typeof LocaleContactoRoute
+  '/$locale/experiencia': typeof LocaleExperienciaRoute
+  '/$locale/stack': typeof LocaleStackRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/blog/$slug': typeof LocaleBlogSlugRoute
+  '/$locale/proyectos/$id': typeof LocaleProyectosIdRoute
+  '/$locale/blog/': typeof LocaleBlogIndexRoute
+  '/$locale/proyectos/': typeof LocaleProyectosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/certificados': typeof CertificadosRoute
-  '/contacto': typeof ContactoRoute
-  '/experiencia': typeof ExperienciaRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/stack': typeof StackRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/proyectos/$id': typeof ProyectosIdRoute
-  '/blog': typeof BlogIndexRoute
-  '/proyectos': typeof ProyectosIndexRoute
+  '/$locale/certificados': typeof LocaleCertificadosRoute
+  '/$locale/contacto': typeof LocaleContactoRoute
+  '/$locale/experiencia': typeof LocaleExperienciaRoute
+  '/$locale/stack': typeof LocaleStackRoute
+  '/$locale': typeof LocaleIndexRoute
+  '/$locale/blog/$slug': typeof LocaleBlogSlugRoute
+  '/$locale/proyectos/$id': typeof LocaleProyectosIdRoute
+  '/$locale/blog': typeof LocaleBlogIndexRoute
+  '/$locale/proyectos': typeof LocaleProyectosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/certificados': typeof CertificadosRoute
-  '/contacto': typeof ContactoRoute
-  '/experiencia': typeof ExperienciaRoute
+  '/$locale': typeof LocaleRouteRouteWithChildren
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/stack': typeof StackRoute
-  '/blog/$slug': typeof BlogSlugRoute
-  '/proyectos/$id': typeof ProyectosIdRoute
-  '/blog/': typeof BlogIndexRoute
-  '/proyectos/': typeof ProyectosIndexRoute
+  '/$locale/certificados': typeof LocaleCertificadosRoute
+  '/$locale/contacto': typeof LocaleContactoRoute
+  '/$locale/experiencia': typeof LocaleExperienciaRoute
+  '/$locale/stack': typeof LocaleStackRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/blog/$slug': typeof LocaleBlogSlugRoute
+  '/$locale/proyectos/$id': typeof LocaleProyectosIdRoute
+  '/$locale/blog/': typeof LocaleBlogIndexRoute
+  '/$locale/proyectos/': typeof LocaleProyectosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/certificados'
-    | '/contacto'
-    | '/experiencia'
+    | '/$locale'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/stack'
-    | '/blog/$slug'
-    | '/proyectos/$id'
-    | '/blog/'
-    | '/proyectos/'
+    | '/$locale/certificados'
+    | '/$locale/contacto'
+    | '/$locale/experiencia'
+    | '/$locale/stack'
+    | '/$locale/'
+    | '/$locale/blog/$slug'
+    | '/$locale/proyectos/$id'
+    | '/$locale/blog/'
+    | '/$locale/proyectos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/certificados'
-    | '/contacto'
-    | '/experiencia'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/stack'
-    | '/blog/$slug'
-    | '/proyectos/$id'
-    | '/blog'
-    | '/proyectos'
+    | '/$locale/certificados'
+    | '/$locale/contacto'
+    | '/$locale/experiencia'
+    | '/$locale/stack'
+    | '/$locale'
+    | '/$locale/blog/$slug'
+    | '/$locale/proyectos/$id'
+    | '/$locale/blog'
+    | '/$locale/proyectos'
   id:
     | '__root__'
     | '/'
-    | '/certificados'
-    | '/contacto'
-    | '/experiencia'
+    | '/$locale'
     | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/stack'
-    | '/blog/$slug'
-    | '/proyectos/$id'
-    | '/blog/'
-    | '/proyectos/'
+    | '/$locale/certificados'
+    | '/$locale/contacto'
+    | '/$locale/experiencia'
+    | '/$locale/stack'
+    | '/$locale/'
+    | '/$locale/blog/$slug'
+    | '/$locale/proyectos/$id'
+    | '/$locale/blog/'
+    | '/$locale/proyectos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CertificadosRoute: typeof CertificadosRoute
-  ContactoRoute: typeof ContactoRoute
-  ExperienciaRoute: typeof ExperienciaRoute
+  LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  StackRoute: typeof StackRoute
-  BlogSlugRoute: typeof BlogSlugRoute
-  ProyectosIdRoute: typeof ProyectosIdRoute
-  BlogIndexRoute: typeof BlogIndexRoute
-  ProyectosIndexRoute: typeof ProyectosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -195,25 +210,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/certificados': {
-      id: '/certificados'
-      path: '/certificados'
-      fullPath: '/certificados'
-      preLoaderRoute: typeof CertificadosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contacto': {
-      id: '/contacto'
-      path: '/contacto'
-      fullPath: '/contacto'
-      preLoaderRoute: typeof ContactoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/experiencia': {
-      id: '/experiencia'
-      path: '/experiencia'
-      fullPath: '/experiencia'
-      preLoaderRoute: typeof ExperienciaRouteImport
+    '/$locale': {
+      id: '/$locale'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/llms.txt': {
@@ -237,57 +238,106 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/stack': {
-      id: '/stack'
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/certificados': {
+      id: '/$locale/certificados'
+      path: '/certificados'
+      fullPath: '/$locale/certificados'
+      preLoaderRoute: typeof LocaleCertificadosRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/contacto': {
+      id: '/$locale/contacto'
+      path: '/contacto'
+      fullPath: '/$locale/contacto'
+      preLoaderRoute: typeof LocaleContactoRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/experiencia': {
+      id: '/$locale/experiencia'
+      path: '/experiencia'
+      fullPath: '/$locale/experiencia'
+      preLoaderRoute: typeof LocaleExperienciaRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/stack': {
+      id: '/$locale/stack'
       path: '/stack'
-      fullPath: '/stack'
-      preLoaderRoute: typeof StackRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/stack'
+      preLoaderRoute: typeof LocaleStackRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/blog/': {
-      id: '/blog/'
+    '/$locale/blog/': {
+      id: '/$locale/blog/'
       path: '/blog'
-      fullPath: '/blog/'
-      preLoaderRoute: typeof BlogIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/blog/'
+      preLoaderRoute: typeof LocaleBlogIndexRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
+    '/$locale/blog/$slug': {
+      id: '/$locale/blog/$slug'
       path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/blog/$slug'
+      preLoaderRoute: typeof LocaleBlogSlugRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/proyectos/': {
-      id: '/proyectos/'
+    '/$locale/proyectos/': {
+      id: '/$locale/proyectos/'
       path: '/proyectos'
-      fullPath: '/proyectos/'
-      preLoaderRoute: typeof ProyectosIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/proyectos/'
+      preLoaderRoute: typeof LocaleProyectosIndexRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
-    '/proyectos/$id': {
-      id: '/proyectos/$id'
+    '/$locale/proyectos/$id': {
+      id: '/$locale/proyectos/$id'
       path: '/proyectos/$id'
-      fullPath: '/proyectos/$id'
-      preLoaderRoute: typeof ProyectosIdRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/proyectos/$id'
+      preLoaderRoute: typeof LocaleProyectosIdRouteImport
+      parentRoute: typeof LocaleRouteRoute
     }
   }
 }
 
+interface LocaleRouteRouteChildren {
+  LocaleCertificadosRoute: typeof LocaleCertificadosRoute
+  LocaleContactoRoute: typeof LocaleContactoRoute
+  LocaleExperienciaRoute: typeof LocaleExperienciaRoute
+  LocaleStackRoute: typeof LocaleStackRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
+  LocaleBlogSlugRoute: typeof LocaleBlogSlugRoute
+  LocaleProyectosIdRoute: typeof LocaleProyectosIdRoute
+  LocaleBlogIndexRoute: typeof LocaleBlogIndexRoute
+  LocaleProyectosIndexRoute: typeof LocaleProyectosIndexRoute
+}
+
+const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
+  LocaleCertificadosRoute: LocaleCertificadosRoute,
+  LocaleContactoRoute: LocaleContactoRoute,
+  LocaleExperienciaRoute: LocaleExperienciaRoute,
+  LocaleStackRoute: LocaleStackRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
+  LocaleBlogSlugRoute: LocaleBlogSlugRoute,
+  LocaleProyectosIdRoute: LocaleProyectosIdRoute,
+  LocaleBlogIndexRoute: LocaleBlogIndexRoute,
+  LocaleProyectosIndexRoute: LocaleProyectosIndexRoute,
+}
+
+const LocaleRouteRouteWithChildren = LocaleRouteRoute._addFileChildren(
+  LocaleRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CertificadosRoute: CertificadosRoute,
-  ContactoRoute: ContactoRoute,
-  ExperienciaRoute: ExperienciaRoute,
+  LocaleRouteRoute: LocaleRouteRouteWithChildren,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  StackRoute: StackRoute,
-  BlogSlugRoute: BlogSlugRoute,
-  ProyectosIdRoute: ProyectosIdRoute,
-  BlogIndexRoute: BlogIndexRoute,
-  ProyectosIndexRoute: ProyectosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

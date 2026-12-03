@@ -31,6 +31,7 @@ use the editor.
 
 <!-- LOVABLE:END -->
 
-- Portfolio content lives in src/data/portfolio.ts; pages only render it (single place to edit copy).
+- Portfolio content lives in src/data/portfolio.ts (Spanish source) and src/data/portfolio.en.ts (English copy); pages only render it. Blog copy is in src/data/blog.ts + src/data/blog.en.ts, UI strings in src/i18n/translations.ts. Edit copy there, never in routes.
+- Every content route is prefixed with /es or /en; / redirects to /es. Keep new links locale-aware (use useI18n / localizedPath) and pass locale to pageMeta so hreflang/canonical stay correct.
 - Page-turn transition: Shell keys the Outlet wrapper by pathname with .page-turn CSS (no animation lib needed).
 - SEO/share tags come only from pageMeta in src/lib/seo.ts; image URLs become absolute once SITE_URL is set (LinkedIn/WhatsApp need absolute og:image).

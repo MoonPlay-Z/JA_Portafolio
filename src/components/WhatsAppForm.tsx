@@ -1,36 +1,38 @@
 import { useState } from "react";
 import { z } from "zod";
 import {
-  BUDGETS,
-  PROJECT_TYPES,
+  getBudgets,
+  getProjectTypes,
   buildContactMessage,
   buildWhatsAppUrl,
   type ContactPayload,
 } from "@/lib/whatsapp";
 import { Check, Copy, Send } from "lucide-react";
-
-const schema = z.object({
-  nombre: z.string().min(2, "Escribe tu nombre.").max(60, "Máximo 60 caracteres."),
-  empresa: z.string().max(80, "Máximo 80 caracteres."),
-  tipoProyecto: z.string().min(1, "Elige el tipo de proyecto."),
-  presupuesto: z.string().min(1, "Elige un rango de presupuesto."),
-  mensaje: z
-    .string()
-    .min(10, "Cuéntame un poco más (mínimo 10 caracteres).")
-    .max(800, "Máximo 800 caracteres."),
-});
+import { useI18n } from "@/i18n";
 
 type Errors = Partial<Record<keyof ContactPayload, string>>;
 
-const empty: ContactPayload = {
-  nombre: "",
-  empresa: "",
-  tipoProyecto: PROJECT_TYPES[0],
-  presupuesto: BUDGETS[0],
-  mensaje: "",
-};
-
 export function WhatsAppForm() {
+  const { locale, t } = useI18n();
+  const projectTypes = getProjectTypes(locale);
+  const budgets = getBudgets(locale);
+
+  const schema = z.object({
+    nombre: z.string().min(2, t.form.nameRequired).max(60, t.form.nameMax),
+    empresa: z.string().max(80, t.form.companyMax),
+    tipoProyecto: z.string().min(1, t.form.typeRequired),
+    presupuesto: z.string().min(1, t.form.budgetRequired),
+    mensaje: z.string().min(10, t.form.messageMin).max(800, t.form.messageMax),
+  });
+
+  const empty: ContactPayload = {
+    nombre: "",
+    empresa: "",
+    tipoProyecto: projectTypes[0] ?? "",
+    presupuesto: budgets[0] ?? "",
+    mensaje: "",
+  };
+
   const [values, setValues] = useState<ContactPayload>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [openedUrl, setOpenedUrl] = useState<string | null>(null);
@@ -53,14 +55,14 @@ export function WhatsAppForm() {
       setErrors(next);
       return;
     }
-    const url = buildWhatsAppUrl(parsed.data);
+    const url = buildWhatsAppUrl(parsed.data, locale);
     setOpenedUrl(url);
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
   async function copyMessage() {
     try {
-      await navigator.clipboard.writeText(buildContactMessage(values));
+      await navigator.clipboard.writeText(buildContactMessage(values, locale));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -76,12 +78,12 @@ export function WhatsAppForm() {
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block">
-            <span className="font-mono text-xs text-code-keyword">nombre *</span>
+            <span className="font-mono text-xs text-code-keyword">{t.form.name}</span>
             <input
               type="text"
               value={values.nombre}
               onChange={(e) => field("nombre", e.target.value)}
-              placeholder="Tu nombre"
+              placeholder={t.form.namePlaceholder}
               aria-invalid={Boolean(errors.nombre)}
               className={`${inputBase} mt-1 ${errors.nombre ? "border-destructive" : "border-border"}`}
             />
@@ -91,12 +93,12 @@ export function WhatsAppForm() {
           </label>
 
           <label className="block">
-            <span className="font-mono text-xs text-code-keyword">empresa o cargo</span>
+            <span className="font-mono text-xs text-code-keyword">{t.form.company}</span>
             <input
               type="text"
               value={values.empresa}
               onChange={(e) => field("empresa", e.target.value)}
-              placeholder="Opcional"
+              placeholder={t.form.optional}
               aria-invalid={Boolean(errors.empresa)}
               className={`${inputBase} mt-1 ${errors.empresa ? "border-destructive" : "border-border"}`}
             />
@@ -108,15 +110,15 @@ export function WhatsAppForm() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block">
-            <span className="font-mono text-xs text-code-keyword">tipo de proyecto *</span>
+            <span className="font-mono text-xs text-code-keyword">{t.form.projectType}</span>
             <select
               value={values.tipoProyecto}
               onChange={(e) => field("tipoProyecto", e.target.value)}
               className={`${inputBase} mt-1 ${errors.tipoProyecto ? "border-destructive" : "border-border"}`}
             >
-              {PROJECT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {projectTypes.map((option) => (
+                <option key={option} value={option}>
+                  {option}
                 </option>
               ))}
             </select>
@@ -126,15 +128,15 @@ export function WhatsAppForm() {
           </label>
 
           <label className="block">
-            <span className="font-mono text-xs text-code-keyword">presupuesto *</span>
+            <span className="font-mono text-xs text-code-keyword">{t.form.budget}</span>
             <select
               value={values.presupuesto}
               onChange={(e) => field("presupuesto", e.target.value)}
               className={`${inputBase} mt-1 ${errors.presupuesto ? "border-destructive" : "border-border"}`}
             >
-              {BUDGETS.map((b) => (
-                <option key={b} value={b}>
-                  {b}
+              {budgets.map((option) => (
+                <option key={option} value={option}>
+                  {option}
                 </option>
               ))}
             </select>
@@ -145,12 +147,12 @@ export function WhatsAppForm() {
         </div>
 
         <label className="block">
-          <span className="font-mono text-xs text-code-keyword">mensaje *</span>
+          <span className="font-mono text-xs text-code-keyword">{t.form.message}</span>
           <textarea
             value={values.mensaje}
             onChange={(e) => field("mensaje", e.target.value)}
             rows={5}
-            placeholder="Qué necesitas, para cuándo y qué tienes hoy."
+            placeholder={t.form.messagePlaceholder}
             aria-invalid={Boolean(errors.mensaje)}
             className={`${inputBase} mt-1 resize-y ${errors.mensaje ? "border-destructive" : "border-border"}`}
           />
@@ -164,7 +166,7 @@ export function WhatsAppForm() {
             type="submit"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-success px-6 py-3 font-semibold text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5"
           >
-            <Send size={16} /> Enviar por WhatsApp
+            <Send size={16} /> {t.form.submit}
           </button>
           <button
             type="button"
@@ -172,26 +174,22 @@ export function WhatsAppForm() {
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-border px-4 py-3 font-mono text-sm transition-colors hover:border-primary"
           >
             {copied ? <Check size={16} className="text-success" /> : <Copy size={16} />}
-            {copied ? "copiado" : "copiar mensaje"}
+            {copied ? t.form.copied : t.form.copy}
           </button>
         </div>
       </form>
 
       {openedUrl && (
         <div className="mt-6 rounded-2xl border border-success/40 bg-secondary p-5">
-          <p className="font-mono text-sm text-secondary-foreground">
-            // se abrió WhatsApp con tu mensaje listo para enviar
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Si no se abrió la ventana, usa el enlace directo:
-          </p>
+          <p className="font-mono text-sm text-secondary-foreground">{t.form.opened}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t.form.noWindow}</p>
           <a
             href={openedUrl}
             target="_blank"
             rel="noreferrer"
             className="mt-2 inline-block break-all font-mono text-sm font-semibold text-primary underline"
           >
-            abrir WhatsApp de nuevo →
+            {t.form.reopen}
           </a>
         </div>
       )}

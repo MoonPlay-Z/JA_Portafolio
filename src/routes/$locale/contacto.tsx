@@ -4,53 +4,50 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { WhatsAppForm } from "@/components/WhatsAppForm";
 import { pageMeta } from "@/lib/seo";
-import { personal } from "@/data/portfolio";
+import { getPersonal } from "@/data/portfolio";
 import { Github, Linkedin, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { getT, useI18n, normalizeLocale } from "@/i18n";
 
-export const Route = createFileRoute("/contacto")({
-  head: () => ({
-    ...pageMeta({
-      title: "Contacto — Juan Arcila",
-      description:
-        "Cuéntame tu proyecto por WhatsApp: rellena el formulario y se abre el chat con el mensaje listo para enviar.",
-      path: "/contacto",
-    }),
-  }),
+export const Route = createFileRoute("/$locale/contacto")({
+  head: ({ params }) => {
+    const locale = normalizeLocale(params.locale);
+    return {
+      ...pageMeta({
+        title: getT(locale).meta.contactTitle,
+        description: getT(locale).meta.contactDescription,
+        path: "/contacto",
+        locale,
+      }),
+    };
+  },
   component: Contacto,
 });
 
-const channels = [
-  {
-    label: "whatsapp",
-    value: personal.phone,
-    href: personal.whatsapp,
-    icon: MessageCircle,
-  },
-  { label: "email", value: personal.email, href: `mailto:${personal.email}`, icon: Mail },
-  { label: "linkedin", value: "in/jadeveloper", href: personal.linkedin, icon: Linkedin },
-  { label: "github", value: "MoonPlay-Z", href: personal.github, icon: Github },
-  {
-    label: "teléfono",
-    value: personal.phone,
-    href: `tel:${personal.phone.replace(/\D/g, "")}`,
-    icon: Phone,
-  },
-];
-
 function Contacto() {
+  const { locale, t } = useI18n();
+  const personal = getPersonal(locale);
+
+  const channels = [
+    { label: "whatsapp", value: personal.phone, href: personal.whatsapp, icon: MessageCircle },
+    { label: "email", value: personal.email, href: `mailto:${personal.email}`, icon: Mail },
+    { label: "linkedin", value: "in/jadeveloper", href: personal.linkedin, icon: Linkedin },
+    { label: "github", value: "MoonPlay-Z", href: personal.github, icon: Github },
+    {
+      label: t.contact.phone,
+      value: personal.phone,
+      href: `tel:${personal.phone.replace(/\D/g, "")}`,
+      icon: Phone,
+    },
+  ];
+
   return (
     <div className="space-y-14">
       <div>
-        <Breadcrumbs items={[{ label: "inicio", to: "/", path: "/" }, { label: "contacto" }]} />
-        <CodeTitle
-          fn="contacto"
-          text="Hablemos de tu proyecto"
-          comment="el formulario abre WhatsApp con tu mensaje listo"
+        <Breadcrumbs
+          items={[{ label: t.nav.inicio, to: "/$locale", path: "/" }, { label: t.nav.contacto }]}
         />
-        <p className="max-w-3xl text-muted-foreground">
-          Rellena el formulario y se abre WhatsApp con el mensaje ya escrito: solo le das a enviar.
-          No hay correo de por medio y me llega todo ordenado.
-        </p>
+        <CodeTitle fn={t.contact.fn} text={t.contact.title} comment={t.contact.comment} />
+        <p className="max-w-3xl text-muted-foreground">{t.contact.intro}</p>
       </div>
 
       <WhatsAppForm />
@@ -78,8 +75,7 @@ function Contacto() {
       </div>
 
       <p className="flex items-center gap-2 font-mono text-sm text-muted-foreground">
-        <MapPin size={14} className="text-success" /> {personal.location} · disponible para trabajo
-        remoto y relocalización en Europa
+        <MapPin size={14} className="text-success" /> {personal.location} · {t.contact.locationNote}
       </p>
 
       <JsonLd

@@ -1,3 +1,14 @@
+import type { Locale } from "@/i18n/locale";
+import {
+  enCertificationCopies,
+  enEducationCopy,
+  enExperienceCopies,
+  enPersonalCopy,
+  enProjectCopies,
+  enSkillNames,
+  enStackGroupCopies,
+} from "./portfolio.en";
+
 export const personal = {
   name: "Juan Arcila",
   title: "Desarrollador Full-Stack Senior",
@@ -410,6 +421,53 @@ export const certifications = [
   },
 ];
 
-export function findProject(id: string): Project | undefined {
-  return projects.find((p) => p.id === id);
+// Locale-aware accessors. The Spanish arrays above remain the single source of
+// truth for ids, images, URLs, versions and years; English files only translate copy.
+export function getPersonal(locale: Locale) {
+  return locale === "es" ? personal : { ...personal, ...enPersonalCopy };
+}
+
+export function getStackGroups(locale: Locale) {
+  if (locale === "es") return stackGroups;
+  return stackGroups.map((group, index) => {
+    const copy = enStackGroupCopies[index];
+    return {
+      group: copy?.group ?? group.group,
+      items: group.items.map((item) => ({
+        ...item,
+        use: copy?.items[item.name] ?? item.use,
+      })),
+    };
+  });
+}
+
+export function getSkills(locale: Locale) {
+  if (locale === "es") return skills;
+  return skills.map((skill) => ({
+    ...skill,
+    name: enSkillNames[skill.name] ?? skill.name,
+  }));
+}
+
+export function getProjects(locale: Locale): Project[] {
+  if (locale === "es") return projects;
+  return projects.map((project) => ({ ...project, ...(enProjectCopies[project.id] ?? {}) }));
+}
+
+export function findProject(id: string, locale: Locale = "es"): Project | undefined {
+  return getProjects(locale).find((project) => project.id === id);
+}
+
+export function getExperience(locale: Locale) {
+  if (locale === "es") return experience;
+  return experience.map((job) => ({ ...job, ...(enExperienceCopies[job.company] ?? {}) }));
+}
+
+export function getEducation(locale: Locale) {
+  return locale === "es" ? education : { ...education, ...enEducationCopy };
+}
+
+export function getCertifications(locale: Locale) {
+  if (locale === "es") return certifications;
+  return certifications.map((cert) => ({ ...cert, ...(enCertificationCopies[cert.id] ?? {}) }));
 }

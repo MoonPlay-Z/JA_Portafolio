@@ -1,31 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CodeTitle } from "@/components/Typewriter";
 import { TechIcon } from "@/components/TechIcon";
-import { stackGroups } from "@/data/portfolio";
+import { pageMeta } from "@/lib/seo";
+import { getStackGroups } from "@/data/portfolio";
+import { getT, useI18n, normalizeLocale } from "@/i18n";
 
-export const Route = createFileRoute("/stack")({
-  head: () => ({
-    meta: [
-      { title: "Stack — Juan Arcila" },
-      {
-        name: "description",
-        content: "Tecnologías y versiones que usa Juan Arcila en sus proyectos.",
-      },
-      { property: "og:title", content: "Stack — Juan Arcila" },
-      { property: "og:description", content: "Tecnologías y versiones que usa Juan Arcila." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+export const Route = createFileRoute("/$locale/stack")({
+  head: ({ params }) => {
+    const locale = normalizeLocale(params.locale);
+    return {
+      ...pageMeta({
+        title: getT(locale).meta.stackTitle,
+        description: getT(locale).meta.stackDescription,
+        path: "/stack",
+        locale,
+      }),
+    };
+  },
   component: Stack,
 });
 
 function Stack() {
+  const { locale, t } = useI18n();
+  const groups = getStackGroups(locale);
+
   return (
     <div>
-      <CodeTitle fn="stack" text="Mis herramientas" comment="package.json" />
+      <CodeTitle fn={t.stack.fn} text={t.stack.title} comment={t.stack.comment} />
       <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
-        {stackGroups.map((g) => (
+        {groups.map((g) => (
           <section
             key={g.group}
             className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6"

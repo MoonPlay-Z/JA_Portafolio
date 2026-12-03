@@ -153,6 +153,14 @@ export const posts: BlogPost[] = [
   },
 ];
 
-export function findPost(slug: string): BlogPost | undefined {
-  return posts.find((p) => p.slug === slug);
+import type { Locale } from "@/i18n/locale";
+import { enPostCopies } from "./blog.en";
+
+export function getPosts(locale: Locale): BlogPost[] {
+  if (locale === "es") return posts;
+  return posts.map((post) => ({ ...post, ...(enPostCopies[post.slug] ?? {}) }));
+}
+
+export function findPost(slug: string, locale: Locale = "es"): BlogPost | undefined {
+  return getPosts(locale).find((p) => p.slug === slug);
 }
